@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #242424;
+  --color-orange: #f28c45;
+  --color-orange-dark: #d9732e;
+  --color-baby: #a9d6ed;
+  --color-baby-light: #e6f3fa;
+  --color-mist: #f5f5f5;
+  --color-line: #e7e7e7;
+  --color-muted: #6b6b6b;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-ink font-sans;
+  }
+  ::selection {
+    background: var(--color-baby);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 2px;
+  }
+}
+
+
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+@utility eyebrow {
+  @apply text-[11px] font-medium uppercase tracking-[0.22em] text-muted;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 px-7 h-12 text-[12px] font-semibold uppercase tracking-[0.18em] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer select-none whitespace-nowrap;
+}
+@utility btn-primary {
+  @apply btn bg-orange text-white hover:bg-orange-dark;
+}
+@utility btn-dark {
+  @apply btn bg-ink text-white hover:bg-black;
+}
+@utility btn-outline {
+  @apply btn border border-ink text-ink hover:bg-ink hover:text-white;
+}
+@utility link-underline {
+  @apply text-[12px] font-semibold uppercase tracking-[0.18em] border-b border-current pb-1 hover:text-orange transition-colors;
+}
+@utility input {
+  @apply w-full h-12 border border-line bg-white px-4 text-[15px] text-ink placeholder:text-[#9a9a9a] focus:border-ink focus:outline-none transition-colors;
+}
+@utility label {
+  @apply block text-[12px] font-medium uppercase tracking-[0.14em] text-muted mb-2;
+}
+.prose-anne p {
+  @apply mb-5 leading-relaxed text-[#444];
+}
