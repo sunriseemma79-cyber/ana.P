@@ -15,6 +15,9 @@ export type CatalogProduct = {
   concentration: string;
   shortDescription: string;
   description: string;
+  seoTitle: string;
+  seoDescription: string;
+  updatedAt: Date;
   notesTop: string[];
   notesMiddle: string[];
   notesBase: string[];
@@ -83,6 +86,9 @@ export const getCatalog = cache(async (): Promise<CatalogProduct[]> => {
       concentration: p.concentration,
       shortDescription: p.shortDescription,
       description: p.description,
+      seoTitle: p.seoTitle,
+      seoDescription: p.seoDescription,
+      updatedAt: p.updatedAt,
       notesTop: p.notesTop,
       notesMiddle: p.notesMiddle,
       notesBase: p.notesBase,

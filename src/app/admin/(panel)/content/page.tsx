@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { requireAdmin } from "@/lib/auth";
-import { getSettings } from "@/lib/settings";
+import { getSettings, POLICY_KEYS, POLICY_TITLES } from "@/lib/settings";
 import { PageHeader } from "@/components/admin/ui";
 import { ActionForm, Field, Submit } from "@/components/admin/forms";
 import { saveContentAction } from "../../actions/content";
@@ -91,9 +91,9 @@ export default async function ContentPage() {
           <Field label="Free delivery above (KES)"><input name="shipping.freeThreshold" type="number" min={0} defaultValue={s.shipping.freeThreshold} className="input" /></Field>
           <Field label="Delivery note" className="sm:col-span-2"><input name="shipping.note" defaultValue={s.shipping.note} className="input" /></Field>
         </Section>
-        <Section title="Policies" hint="Separate paragraphs with a blank line.">
-          {(["shipping", "returns", "privacy", "terms"] as const).map((k) => (
-            <Field key={k} label={k} className="sm:col-span-2"><textarea name={`policies.${k}`} rows={6} defaultValue={s.policies[k]} className={area} /></Field>
+        <Section title="Policies" hint="Blank line = new paragraph · “## ” = heading · “- ” = bullet point. {{email}}, {{phone}}, {{whatsapp}}, {{address}}, {{hours}}, {{flatFee}} and {{freeThreshold}} are filled in automatically from the settings above.">
+          {POLICY_KEYS.map((k) => (
+            <Field key={k} label={POLICY_TITLES[k]} hint={`Shown at /policies/${k}`} className="sm:col-span-2"><textarea name={`policies.${k}`} rows={10} defaultValue={s.policies[k]} className={`${area} font-mono text-[13px]`} /></Field>
           ))}
         </Section>
         <div className="sticky bottom-0 -mx-4 sm:mx-0 bg-white/95 backdrop-blur border-t border-line p-4 flex justify-end">

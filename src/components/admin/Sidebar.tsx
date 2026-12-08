@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
-  LayoutDashboard, Package, Tags, BadgePercent, ShoppingCart, Users, FileText, ShieldCheck, UserCog, Menu, X, ExternalLink, LogOut, Layers,
+  LayoutDashboard, Package, Tags, BadgePercent, ShoppingCart, Users, FileText, ShieldCheck, UserCog, Menu, X, ExternalLink, LogOut, Layers, Search,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Permission } from "@/lib/permissions";
@@ -17,6 +17,7 @@ const ITEMS: { href: string; label: string; icon: React.ElementType; perm: Permi
   { href: "/admin/catalogue", label: "Brands & collections", icon: Layers, perm: "products" },
   { href: "/admin/customers", label: "Customers", icon: Users, perm: "customers" },
   { href: "/admin/content", label: "Website content", icon: FileText, perm: "content" },
+  { href: "/admin/seo", label: "SEO & marketing", icon: Search, perm: "content" },
   { href: "/admin/team", label: "Team & roles", icon: UserCog, perm: "users" },
   { href: "/admin/audit", label: "Audit log", icon: ShieldCheck, perm: "audit" },
 ];

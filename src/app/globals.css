@@ -61,3 +61,12 @@
 .prose-anne p {
   @apply mb-5 leading-relaxed text-[#444];
 }
+.prose-anne h2 {
+  @apply mt-10 mb-4 font-serif text-2xl text-ink;
+}
+.prose-anne h2:first-child {
+  @apply mt-0;
+}
+.prose-anne ul {
+  @apply mb-6 space-y-2 pl-5 list-disc marker:text-orange text-[#444] leading-relaxed;
+}

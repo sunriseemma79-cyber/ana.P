@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { absoluteUrl, jsonLd as toJsonLd } from "@/lib/seo";
 import { getProductBySlug, getRelated } from "@/lib/catalog";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductPurchase } from "@/components/store/ProductPurchase";
@@ -12,12 +13,15 @@ type P = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: P }): Promise<Metadata> {
   const p = await getProductBySlug((await params).slug);
   if (!p) return { title: "Fragrance not found" };
-  const title = `${p.brand.name} ${p.name}`;
+  const title = p.seoTitle || `${p.brand.name} ${p.name}`;
+  const description = (p.seoDescription || p.shortDescription || p.description).slice(0, 300);
+  const images = p.images[0] ? [{ url: p.images[0].url, alt: p.images[0].alt }] : [];
   return {
     title,
-    description: p.shortDescription || p.description.slice(0, 155),
+    description,
     alternates: { canonical: `/product/${p.slug}` },
-    openGraph: { title, description: p.shortDescription, images: p.images[0] ? [{ url: p.images[0].url }] : [] },
+    openGraph: { type: "website", title, description, url: `/product/${p.slug}`, images },
+    twitter: { card: "summary_large_image", title, description, images: images.map((i) => i.url) },
   };
 }
 
@@ -31,15 +35,29 @@ export default async function ProductPage({ params }: { params: P }) {
     "@type": "Product",
     name: title,
     brand: { "@type": "Brand", name: p.brand.name },
-    description: p.description,
-    image: p.images.map((i) => i.url),
+    description: p.description || p.shortDescription,
+    image: p.images.map((i) => absoluteUrl(i.url)),
+    url: absoluteUrl(`/product/${p.slug}`),
+    category: `${GENDER_LABEL[p.gender] ?? "Fragrance"} > ${p.family}`,
     offers: p.variants.map((v) => ({
       "@type": "Offer",
       sku: v.sku,
+      url: absoluteUrl(`/product/${p.slug}`),
       priceCurrency: "KES",
       price: v.price,
+      itemCondition: "https://schema.org/NewCondition",
       availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      seller: { "@type": "Organization", name: "Anné" },
     })),
+  };
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 2, name: "Shop", item: absoluteUrl("/shop") },
+      { "@type": "ListItem", position: 3, name: title, item: absoluteUrl(`/product/${p.slug}`) },
+    ],
   };
   const notes = [
     { label: "Top notes", items: p.notesTop, hint: "The first impression" },
@@ -49,7 +67,7 @@ export default async function ProductPage({ params }: { params: P }) {
 
   return (
     <div className="container-x pt-8 lg:pt-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd([jsonLd, breadcrumbLd]) }} />
       <nav aria-label="Breadcrumb" className="text-[12px] text-muted">
         <Link href="/" className="hover:text-ink">Home</Link>
         <span className="mx-1.5">/</span>

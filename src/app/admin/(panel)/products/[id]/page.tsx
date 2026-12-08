@@ -8,6 +8,8 @@ import { ProductForm } from "@/components/admin/ProductForm";
 import { ConfirmDelete } from "@/components/admin/forms";
 import { saveProductAction, deleteProductAction } from "../../../actions/products";
 import { formatDate, formatKES } from "@/lib/utils";
+import { getSettings } from "@/lib/settings";
+import { siteUrl } from "@/lib/seo";
 
 export const metadata = { title: "Edit product" };
 
@@ -60,6 +62,8 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
       />
       {created ? <p className="mb-6 bg-[#eef7f0] text-[#245c30] px-4 py-3 text-[14px]">Product created and live on the storefront.</p> : null}
       <ProductForm
+        titleSuffix={(await getSettings()).seo.titleSuffix}
+        siteHost={siteUrl().replace(/^https?:\/\//, "")}
         action={saveProductAction}
         brands={brands}
         collections={collections}

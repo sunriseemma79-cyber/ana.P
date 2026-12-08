@@ -106,6 +106,8 @@ export const products = pgTable(
     concentration: text("concentration").notNull().default("Eau de Parfum"),
     shortDescription: text("short_description").notNull().default(""),
     description: text("description").notNull().default(""),
+    seoTitle: text("seo_title").notNull().default(""),
+    seoDescription: text("seo_description").notNull().default(""),
     notesTop: text("notes_top").array().notNull().default([]),
     notesMiddle: text("notes_middle").array().notNull().default([]),
     notesBase: text("notes_base").array().notNull().default([]),

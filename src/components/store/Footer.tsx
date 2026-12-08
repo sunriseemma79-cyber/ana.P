@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { SocialIcon } from "./SocialIcons";
 import type { SiteSettings } from "@/lib/settings";
+import { CookieSettingsLink } from "./CookieConsent";
 
 export function Footer({ s }: { s: SiteSettings }) {
   const socials = (["instagram", "facebook", "tiktok", "x"] as const).filter((k) => s.social[k]);
+  const tracking = Boolean(s.seo.googleAnalyticsId || s.seo.metaPixelId);
   return (
     <footer className="border-t border-line mt-24 bg-white">
       <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-5">
@@ -44,9 +46,11 @@ export function Footer({ s }: { s: SiteSettings }) {
           <h3 className="eyebrow text-ink mb-5">Customer care</h3>
           <ul className="space-y-3 text-[14px] text-[#4a4a4a]">
             <li><Link className="hover:text-orange-dark" href="/contact">Contact us</Link></li>
-            <li><Link className="hover:text-orange-dark" href="/policies/shipping">Shipping information</Link></li>
-            <li><Link className="hover:text-orange-dark" href="/policies/returns">Returns policy</Link></li>
+            <li><Link className="hover:text-orange-dark" href="/policies/shipping">Delivery &amp; shipping</Link></li>
+            <li><Link className="hover:text-orange-dark" href="/policies/returns">Returns &amp; exchanges</Link></li>
+            <li><Link className="hover:text-orange-dark" href="/policies/refunds">Refund policy</Link></li>
             <li><Link className="hover:text-orange-dark" href="/policies/privacy">Privacy policy</Link></li>
+            <li><Link className="hover:text-orange-dark" href="/policies/cookies">Cookie policy</Link></li>
             <li><Link className="hover:text-orange-dark" href="/policies/terms">Terms &amp; conditions</Link></li>
             <li><Link className="hover:text-orange-dark" href="/about">About Anné</Link></li>
           </ul>
@@ -63,7 +67,10 @@ export function Footer({ s }: { s: SiteSettings }) {
       </div>
       <div className="border-t border-line">
         <div className="container-x flex flex-col sm:flex-row gap-3 justify-between py-6 text-[12px] text-muted">
-          <p>© {new Date().getFullYear()} Anné. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} Anné. All rights reserved.
+            {tracking ? <> · <CookieSettingsLink /></> : null}
+          </p>
           <p>Secure payments · M-Pesa · Visa · Mastercard · Cash on delivery</p>
         </div>
       </div>

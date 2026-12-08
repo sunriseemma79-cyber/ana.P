@@ -35,6 +35,8 @@ const productSchema = z.object({
   shortDescription: z.string().trim().max(300),
   description: z.string().trim().max(5000),
   slug: z.string().trim().max(100).optional(),
+  seoTitle: z.string().trim().max(120, "Search title is too long").optional().default(""),
+  seoDescription: z.string().trim().max(320, "Search description is too long").optional().default(""),
 });
 
 type VariantInput = {
@@ -138,6 +140,8 @@ export async function saveProductAction(_: ActionState, fd: FormData): Promise<A
         concentration: d.concentration,
         shortDescription: d.shortDescription,
         description: d.description,
+        seoTitle: d.seoTitle.replace(/\s+/g, " "),
+        seoDescription: d.seoDescription.replace(/\s+/g, " "),
         notesTop: list(fd.get("notesTop")),
         notesMiddle: list(fd.get("notesMiddle")),
         notesBase: list(fd.get("notesBase")),

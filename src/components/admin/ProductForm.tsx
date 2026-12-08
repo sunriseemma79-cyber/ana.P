@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Plus, Trash2, Star } from "lucide-react";
 import { ActionForm, Field, Submit, type ActionState } from "./forms";
+import { SeoSnippetEditor } from "./SeoSnippetEditor";
 import { FAMILIES } from "@/lib/utils";
 
 type Variant = { id: number | null; sizeMl: number | ""; sku: string; price: number | ""; compareAtPrice: number | null | ""; stock: number | ""; lowStockThreshold: number; key: string };
@@ -16,6 +17,8 @@ type Product = {
   concentration: string;
   shortDescription: string;
   description: string;
+  seoTitle: string;
+  seoDescription: string;
   notesTop: string[];
   notesMiddle: string[];
   notesBase: string[];
@@ -32,11 +35,15 @@ export function ProductForm({
   product,
   brands,
   collections,
+  titleSuffix = "Anné",
+  siteHost = "",
 }: {
   action: (p: ActionState, fd: FormData) => Promise<ActionState>;
   product?: Product;
   brands: { id: number; name: string }[];
   collections: { id: number; name: string }[];
+  titleSuffix?: string;
+  siteHost?: string;
 }) {
   const [variants, setVariants] = useState<Variant[]>(
     product?.variants.map((v) => ({ ...v, key: String(v.id) })) ?? [
@@ -116,6 +123,21 @@ export function ProductForm({
               <input name="slug" defaultValue={product.slug} className="input" />
             </Field>
           ) : null}
+        </section>
+
+        <section id="seo" className="bg-white border border-line p-6 scroll-mt-6">
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em]">Search engine listing</h2>
+          <p className="mt-1 mb-5 text-[12px] text-muted">Optional. Leave empty to use the brand and perfume name, and the short description.</p>
+          <SeoSnippetEditor
+            titleName="seoTitle"
+            descriptionName="seoDescription"
+            defaultTitle={product?.seoTitle ?? ""}
+            defaultDescription={product?.seoDescription ?? ""}
+            fallbackTitle={product ? `${brands.find((b) => b.id === product.brandId)?.name ?? ""} ${product.name}`.trim() : "Brand and perfume name"}
+            fallbackDescription={product?.shortDescription || "The short description is used."}
+            titleSuffix={titleSuffix}
+            url={`${siteHost}/product/${product?.slug ?? "…"}`}
+          />
         </section>
 
         <section className="bg-white border border-line p-6">

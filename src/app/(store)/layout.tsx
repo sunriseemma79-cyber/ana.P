@@ -4,6 +4,7 @@ import { Header } from "@/components/store/Header";
 import { Footer } from "@/components/store/Footer";
 import { CartToast } from "@/components/store/CartToast";
 import { getSettings } from "@/lib/settings";
+import { CookieConsent } from "@/components/store/CookieConsent";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <main id="main">{children}</main>
       <Footer s={s} />
       <CartToast />
+      <CookieConsent gaId={s.seo.googleAnalyticsId} pixelId={s.seo.metaPixelId} />
     </CartProvider>
   );
 }

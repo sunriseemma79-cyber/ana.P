@@ -5,6 +5,8 @@ import { getDb, schema } from "@/db";
 import { PageHeader } from "@/components/admin/ui";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { saveProductAction } from "../../../actions/products";
+import { getSettings } from "@/lib/settings";
+import { siteUrl } from "@/lib/seo";
 
 export const metadata = { title: "New product" };
 
@@ -19,7 +21,9 @@ export default async function NewProduct() {
     <>
       <Link href="/admin/products" className="text-[13px] text-muted hover:text-ink">← Products</Link>
       <PageHeader title="Add a perfume" />
-      <ProductForm action={saveProductAction} brands={brands} collections={collections} />
+      <ProductForm
+        titleSuffix={(await getSettings()).seo.titleSuffix}
+        siteHost={siteUrl().replace(/^https?:\/\//, "")} action={saveProductAction} brands={brands} collections={collections} />
     </>
   );
 }

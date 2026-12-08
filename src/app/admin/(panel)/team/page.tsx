@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getDb, schema } from "@/db";
 import { Card, PageHeader, Table } from "@/components/admin/ui";
 import { ActionForm, Field, Submit } from "@/components/admin/forms";
+import { PasswordInput } from "@/components/admin/PasswordInput";
 import { createAdminAction, updateAdminAction } from "../../actions/content";
 import { ROLE_DESCRIPTION, ROLE_LABEL, type Role } from "@/lib/permissions";
 import { formatDate } from "@/lib/utils";
@@ -40,7 +41,7 @@ export default async function TeamPage() {
                       {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
                     </select>
                     <label className="flex items-center gap-1.5 text-[13px]"><input type="checkbox" name="active" defaultChecked={a.active} className="h-4 w-4 accent-[#f28c45]" /> Active</label>
-                    <input name="password" type="password" autoComplete="new-password" placeholder="New password (optional)" className="input h-9 w-48 text-[13px]" aria-label="New password" />
+                    <PasswordInput name="password" autoComplete="new-password" placeholder="New password (optional)" className="input h-9 w-full text-[13px]" wrapperClassName="w-48" aria-label="New password" />
                     <Submit variant="outline" className="h-9 px-3">Save</Submit>
                   </ActionForm>
                 </td>
@@ -55,7 +56,7 @@ export default async function TeamPage() {
             <Field label="Role">
               <select name="role" defaultValue="editor" className="input">{ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}</select>
             </Field>
-            <Field label="Temporary password" hint="At least 10 characters with letters and numbers. They should change it after signing in."><input name="password" type="password" required autoComplete="new-password" className="input" /></Field>
+            <Field label="Temporary password" hint="At least 10 characters with letters and numbers. They should change it after signing in."><PasswordInput name="password" required autoComplete="new-password" /></Field>
             <Submit className="w-full">Create account</Submit>
           </ActionForm>
         </Card>

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { getDb, schema } from "@/db";
 import { assertAdmin, hashPassword, passwordProblems } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { getSettings, saveSettings, type SiteSettings } from "@/lib/settings";
+import { getSettings, saveSettings, POLICY_KEYS, type SiteSettings } from "@/lib/settings";
 import { saveImage } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 import type { ActionState } from "@/components/admin/forms";
@@ -68,12 +68,8 @@ export async function saveContentAction(_: ActionState, fd: FormData): Promise<A
         x: url(str(fd, "social.x", 200)),
       },
       shipping: { flatFee: Math.round(fee), freeThreshold: Math.round(free), note: str(fd, "shipping.note", 300) },
-      policies: {
-        shipping: str(fd, "policies.shipping", 8000),
-        returns: str(fd, "policies.returns", 8000),
-        privacy: str(fd, "policies.privacy", 8000),
-        terms: str(fd, "policies.terms", 8000),
-      },
+      policies: Object.fromEntries(POLICY_KEYS.map((k) => [k, str(fd, `policies.${k}`, 12000) || cur.policies[k]])) as SiteSettings["policies"],
+      seo: cur.seo,
     };
     await saveSettings(next);
   } catch (e) {

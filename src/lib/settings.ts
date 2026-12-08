@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { cache } from "react";
 import { getDb, schema } from "@/db";
+import { DEFAULT_POLICIES } from "./policies";
 
 export type SiteSettings = {
   announcement: { enabled: boolean; text: string };
@@ -13,10 +14,66 @@ export type SiteSettings = {
   contact: { email: string; phone: string; whatsapp: string; address: string; hours: string };
   social: { instagram: string; facebook: string; tiktok: string; x: string };
   shipping: { flatFee: number; freeThreshold: number; note: string };
-  policies: { shipping: string; returns: string; privacy: string; terms: string };
+  policies: Record<PolicyKey, string>;
+  seo: SeoSettings;
+};
+
+export const POLICY_KEYS = ["shipping", "returns", "refunds", "privacy", "cookies", "terms"] as const;
+export type PolicyKey = (typeof POLICY_KEYS)[number];
+export const POLICY_TITLES: Record<PolicyKey, string> = {
+  shipping: "Delivery & shipping policy",
+  returns: "Returns & exchanges policy",
+  refunds: "Refund policy",
+  privacy: "Privacy policy",
+  cookies: "Cookie policy",
+  terms: "Terms & conditions",
+};
+
+export type SeoSettings = {
+  /** Title shown in Google for the homepage. */
+  homeTitle: string;
+  /** Added after every other page title, e.g. "Shop all fragrances · Anné". */
+  titleSuffix: string;
+  /** Default description used where a page has none of its own. */
+  metaDescription: string;
+  keywords: string;
+  /** Image shown when a link is shared on WhatsApp, Facebook, X, etc. */
+  shareImageUrl: string;
+  googleVerification: string;
+  bingVerification: string;
+  googleAnalyticsId: string;
+  /** When false, search engines are asked not to list the site. */
+  allowIndexing: boolean;
+  /** Google Business Profile / Google Maps listing. */
+  googleBusinessUrl: string;
+  googleReviewUrl: string;
+  /** schema.org opening hours, e.g. "Mo-Sa 09:00-19:00". */
+  openingHours: string;
+  priceRange: string;
+  /** Meta (Facebook / Instagram). */
+  metaPixelId: string;
+  facebookDomainVerification: string;
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
+  seo: {
+    homeTitle: "Anné — Luxury Fragrance Boutique in Kenya",
+    titleSuffix: "Anné",
+    metaDescription:
+      "Discover authentic designer and niche perfumes at Anné. Find your signature scent with delivery across Kenya and secure M-Pesa and card payments.",
+    keywords: "perfume Kenya, perfumes Nairobi, designer fragrances, niche perfume, buy perfume online Kenya",
+    shareImageUrl: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539",
+    googleVerification: "",
+    bingVerification: "",
+    googleAnalyticsId: "",
+    allowIndexing: true,
+    googleBusinessUrl: "",
+    googleReviewUrl: "",
+    openingHours: "Mo-Sa 09:00-19:00",
+    priceRange: "KES 5,000 – 40,000",
+    metaPixelId: "",
+    facebookDomainVerification: "",
+  },
   announcement: { enabled: true, text: "Complimentary delivery within Nairobi on orders over KES 15,000" },
   hero: {
     eyebrow: "The Anné Edit",
@@ -80,16 +137,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     freeThreshold: 15000,
     note: "Nairobi deliveries arrive within 1–2 business days. Other counties within 2–4 business days.",
   },
-  policies: {
-    shipping:
-      "We deliver across Kenya. Orders placed before 2pm (Mon–Fri) are dispatched the same day.\n\nNairobi: 1–2 business days. Other counties: 2–4 business days.\n\nDelivery is free on orders above the free-delivery threshold shown at checkout; otherwise a flat delivery fee applies. You will receive a call or message from our rider before delivery.",
-    returns:
-      "For hygiene reasons, opened fragrances cannot be returned. Unopened products in their original sealed packaging may be returned within 7 days of delivery for a full refund or exchange.\n\nIf your order arrives damaged or incorrect, contact us within 48 hours with your order reference and a photo, and we will replace it at no cost.",
-    privacy:
-      "We collect only the information needed to process and deliver your order (name, email, phone number and delivery address) and, if you subscribe, your email for our newsletter.\n\nWe never sell your personal data. Payment details are handled directly by our payment providers (Safaricom M-Pesa and our card processor) and are never stored on our servers.\n\nYou may request access to, or deletion of, your personal data at any time by contacting us.",
-    terms:
-      "By placing an order with Anné you agree to these terms. All prices are in Kenyan Shillings (KES) and include VAT where applicable. Prices and promotions may change without notice, but the price confirmed at checkout is the price you pay.\n\nOrders are confirmed once payment is verified (or, for cash on delivery, once our team confirms the order by phone). We reserve the right to cancel orders in the event of pricing errors or stock unavailability, in which case any payment will be refunded in full.",
-  },
+  policies: DEFAULT_POLICIES,
 };
 
 function merge<T>(base: T, over: unknown): T {

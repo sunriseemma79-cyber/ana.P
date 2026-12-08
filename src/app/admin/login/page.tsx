@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Lock } from "lucide-react";
 import { getCurrentAdmin } from "@/lib/auth";
 import { ActionForm, Submit } from "@/components/admin/forms";
+import { PasswordInput } from "@/components/admin/PasswordInput";
 import { loginAction } from "../actions/auth";
 
 export const metadata: Metadata = { title: "Admin sign in", robots: { index: false, follow: false } };
@@ -24,7 +25,7 @@ export default async function AdminLogin() {
           </label>
           <label className="block">
             <span className="label">Password</span>
-            <input name="password" type="password" required autoComplete="current-password" className="input" />
+            <PasswordInput name="password" required autoComplete="current-password" />
           </label>
           <Submit className="w-full h-12">
             <Lock size={14} /> Sign in

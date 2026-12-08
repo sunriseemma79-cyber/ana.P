@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -6,6 +7,9 @@ import { getSettings } from "@/lib/settings";
 import { ProductGrid } from "@/components/store/ProductCard";
 import { NewsletterForm } from "@/components/store/NewsletterForm";
 import { formatDate } from "@/lib/utils";
+import { storeJsonLd, jsonLd } from "@/lib/seo";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 function SectionHeading({ eyebrow, title, href, linkLabel }: { eyebrow: string; title: string; href?: string; linkLabel?: string }) {
   return (
@@ -30,6 +34,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(storeJsonLd(s)) }} />
       {/* Hero */}
       <section className="container-x pt-6 lg:pt-10">
         <div className="grid items-center gap-10 lg:grid-cols-12">

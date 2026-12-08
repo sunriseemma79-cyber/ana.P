@@ -30,8 +30,20 @@ export default async function ContactPage() {
           <dt className="eyebrow text-ink">Boutique</dt>
           <dd className="mt-3 text-lg">{s.contact.address}</dd>
           <dd className="mt-1 text-[14px] text-muted">{s.contact.hours}</dd>
+          {s.seo.googleBusinessUrl ? (
+            <dd className="mt-3"><a className="link-underline" href={s.seo.googleBusinessUrl} target="_blank" rel="noopener noreferrer">Find us on Google Maps</a></dd>
+          ) : null}
         </div>
       </dl>
+      {s.seo.googleReviewUrl ? (
+        <div className="mt-10 border border-line p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-serif text-2xl">Loved your fragrance?</p>
+            <p className="mt-1 text-[14px] text-muted">A short review on Google helps other fragrance lovers find us.</p>
+          </div>
+          <a href={s.seo.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="btn-dark px-8 shrink-0">Review us on Google</a>
+        </div>
+      ) : null}
     </div>
   );
 }
