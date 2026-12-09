@@ -182,7 +182,7 @@ export function Invoice({ o, s }: { o: Order; s: SiteSettings }) {
   const vat = s.invoice.vatRegistered ? Math.round((o.total * 16) / 116) : 0;
   return (
     <article
-      className="invoice mx-auto w-full max-w-[210mm] min-h-[297mm] p-[8mm] bg-[#d4ebf7] text-[13px] leading-relaxed text-[#3a3a3a] shadow-[0_10px_40px_-14px_rgba(36,36,36,0.3)] print:shadow-none"
+      className="invoice mx-auto w-[210mm] min-h-[297mm] p-[8mm] bg-[#d4ebf7] text-[13px] leading-relaxed text-[#3a3a3a] shadow-[0_10px_40px_-14px_rgba(36,36,36,0.3)] print:shadow-none"
       style={{ backgroundImage: "repeating-linear-gradient(90deg, #d4ebf7 0 16px, #ffffff 16px 32px)" }}
     >
       <div className="relative flex min-h-[281mm] flex-col overflow-hidden rounded-[10px] bg-[#fffcf9] p-[10mm] shadow-[0_2px_18px_rgba(36,36,36,0.08)] ring-1 ring-[#f1d9c6]">

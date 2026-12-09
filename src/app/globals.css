@@ -79,6 +79,9 @@
   body {
     background: #fff !important;
   }
+  .invoice-fit {
+    zoom: 1 !important;
+  }
   .invoice {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
