@@ -47,6 +47,13 @@ export function Header() {
   }, [searchOpen]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   const isActive = (href: string) => {
@@ -57,6 +64,7 @@ export function Header() {
   };
 
   return (
+    <>
     <header className={cn("sticky top-0 z-50 bg-white/95 backdrop-blur transition-[border-color] border-b", scrolled ? "border-line" : "border-transparent")}>
       <div className="container-x flex h-16 lg:h-20 items-center gap-4">
         <button className="lg:hidden -ml-2 p-2" aria-label="Open menu" onClick={() => setOpen(true)}>
@@ -119,9 +127,11 @@ export function Header() {
           </form>
         </div>
       ) : null}
+    </header>
 
-      {/* Mobile menu */}
-      <div className={cn("lg:hidden fixed inset-0 z-50 transition", open ? "visible" : "invisible")} aria-hidden={!open}>
+      {/* Mobile menu: rendered outside <header>, whose backdrop blur would otherwise
+          trap this fixed, full-screen panel inside the header's own small box. */}
+      <div className={cn("lg:hidden fixed inset-0 z-[70] transition-[visibility] duration-300", open ? "visible" : "invisible")} aria-hidden={!open} inert={!open}>
         <div className={cn("absolute inset-0 bg-black/30 transition-opacity", open ? "opacity-100" : "opacity-0")} onClick={() => setOpen(false)} />
         <div
           className={cn(
@@ -139,18 +149,24 @@ export function Header() {
           </div>
           <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-5 py-4">
             {NAV.map((n) => (
-              <Link key={n.href} href={n.href} className="flex items-center justify-between py-4 border-b border-line font-serif text-xl">
+              <Link
+                key={n.href}
+                href={n.href}
+                onClick={() => setOpen(false)}
+                aria-current={isActive(n.href) ? "page" : undefined}
+                className={cn("flex items-center justify-between py-4 border-b border-line font-serif text-xl", isActive(n.href) && "text-orange-dark")}
+              >
                 {n.long ?? n.label}
               </Link>
             ))}
           </nav>
           <div className="p-5 border-t border-line">
-            <Link href="/cart" className="btn-primary w-full">
+            <Link href="/cart" onClick={() => setOpen(false)} className="btn-primary w-full">
               <ShoppingBag size={16} /> View bag {count > 0 ? `(${count})` : ""}
             </Link>
           </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }
