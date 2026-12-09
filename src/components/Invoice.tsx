@@ -175,15 +175,15 @@ function BottleIcon() {
   );
 }
 
-/** A printable A4 invoice on the brand's striped background. Prices already include VAT where it applies. */
+/** A printable A4 invoice framed in baby-blue stripes. Prices already include VAT where it applies. */
 export function Invoice({ o, s }: { o: Order; s: SiteSettings }) {
   const st = stamp(o);
   const paidPayment = o.payments.find((p) => p.status === "paid");
   const vat = s.invoice.vatRegistered ? Math.round((o.total * 16) / 116) : 0;
   return (
     <article
-      className="invoice mx-auto w-full max-w-[210mm] min-h-[297mm] p-[8mm] bg-[#fde3ea] bg-cover bg-center text-[13px] leading-relaxed text-[#3a3a3a] shadow-[0_10px_40px_-14px_rgba(36,36,36,0.3)] print:shadow-none"
-      style={{ backgroundImage: "url(/brand/invoice-background.jpg)" }}
+      className="invoice mx-auto w-full max-w-[210mm] min-h-[297mm] p-[8mm] bg-[#d4ebf7] text-[13px] leading-relaxed text-[#3a3a3a] shadow-[0_10px_40px_-14px_rgba(36,36,36,0.3)] print:shadow-none"
+      style={{ backgroundImage: "repeating-linear-gradient(90deg, #d4ebf7 0 16px, #ffffff 16px 32px)" }}
     >
       <div className="relative flex min-h-[281mm] flex-col overflow-hidden rounded-[10px] bg-[#fffcf9] p-[10mm] shadow-[0_2px_18px_rgba(36,36,36,0.08)] ring-1 ring-[#f1d9c6]">
         <div aria-hidden className="pointer-events-none absolute inset-[4mm] rounded-[6px] border border-dashed border-[#f3cdb3]" />
