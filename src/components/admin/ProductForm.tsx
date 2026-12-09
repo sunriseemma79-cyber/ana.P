@@ -227,7 +227,7 @@ export function ProductForm({
             </div>
           ) : null}
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Upload photographs" hint="JPG, PNG, WebP or AVIF, up to 5 MB each. Use genuine product photography.">
+            <Field label="Upload photographs" hint="JPG, PNG, WebP or AVIF, up to 5 MB each. Use genuine product photography. Your brand watermark is added automatically (settings: Website content › Product photo watermark).">
               <input name="images" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" className="block w-full text-[13px] file:mr-3 file:border file:border-ink file:bg-white file:px-4 file:py-2 file:text-[11px] file:uppercase file:tracking-[0.12em]" />
             </Field>
             <Field label="…or add an Unsplash photo link">

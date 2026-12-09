@@ -16,6 +16,19 @@ export type SiteSettings = {
   shipping: { flatFee: number; freeThreshold: number; note: string };
   policies: Record<PolicyKey, string>;
   seo: SeoSettings;
+  watermark: WatermarkSettings;
+  invoice: { businessName: string; kraPin: string; vatRegistered: boolean; footer: string };
+};
+
+/** Brand mark drawn on uploaded product photos. */
+export type WatermarkSettings = {
+  enabled: boolean;
+  text: string;
+  position: "bottom-right" | "bottom-left" | "top-right" | "top-left" | "center";
+  style: "light" | "dark";
+  /** 10–100 */
+  opacity: number;
+  size: "small" | "medium" | "large";
 };
 
 export const POLICY_KEYS = ["shipping", "returns", "refunds", "privacy", "cookies", "terms"] as const;
@@ -56,6 +69,13 @@ export type SeoSettings = {
 };
 
 export const DEFAULT_SETTINGS: SiteSettings = {
+  invoice: {
+    businessName: "Anné",
+    kraPin: "",
+    vatRegistered: false,
+    footer: "Thank you for shopping with Anné. Questions about this invoice? Reply on WhatsApp or email us and quote the invoice number.",
+  },
+  watermark: { enabled: true, text: "Anné", position: "bottom-right", style: "light", opacity: 85, size: "medium" },
   seo: {
     homeTitle: "Anné — Luxury Fragrance Boutique in Kenya",
     titleSuffix: "Anné",

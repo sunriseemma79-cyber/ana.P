@@ -6,7 +6,7 @@ import { getDb, schema } from "@/db";
 import { assertAdmin, hashPassword, passwordProblems } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { getSettings, saveSettings, POLICY_KEYS, type SiteSettings } from "@/lib/settings";
-import { saveImage } from "@/lib/storage";
+import { saveImage, rewatermarkImage } from "@/lib/storage";
 import { slugify } from "@/lib/utils";
 import type { ActionState } from "@/components/admin/forms";
 
@@ -23,6 +23,50 @@ async function image(fd: FormData, key: string, current: string) {
   return v.split("?")[0];
 }
 
+function readWatermark(fd: FormData, cur: SiteSettings["watermark"]): SiteSettings["watermark"] {
+  const pick = <T extends string>(v: FormDataEntryValue | null, allowed: readonly T[], fallback: T): T =>
+    allowed.includes(String(v) as T) ? (String(v) as T) : fallback;
+  const opacity = Number(fd.get("watermark.opacity"));
+  return {
+    enabled: fd.get("watermark.enabled") === "on",
+    text: str(fd, "watermark.text", 30) || cur.text,
+    position: pick(fd.get("watermark.position"), ["bottom-right", "bottom-left", "top-right", "top-left", "center"] as const, cur.position),
+    style: pick(fd.get("watermark.style"), ["light", "dark"] as const, cur.style),
+    size: pick(fd.get("watermark.size"), ["small", "medium", "large"] as const, cur.size),
+    opacity: Number.isFinite(opacity) ? Math.min(100, Math.max(10, Math.round(opacity))) : cur.opacity,
+  };
+}
+
+/** Redraws the current watermark on every uploaded product photo that has a stored original. */
+export async function reapplyWatermarkAction(_: ActionState): Promise<ActionState> {
+  let user;
+  try {
+    user = await assertAdmin("products");
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  const { watermark } = await getSettings();
+  const db = await getDb();
+  const images = await db.select({ id: schema.productImages.id, url: schema.productImages.url }).from(schema.productImages);
+  let done = 0;
+  let skipped = 0;
+  for (const img of images) {
+    if (!img.url.startsWith("/media/")) continue;
+    const next = await rewatermarkImage(img.url, watermark);
+    if (next) {
+      await db.update(schema.productImages).set({ url: next }).where(eq(schema.productImages.id, img.id));
+      done++;
+    } else skipped++;
+  }
+  await audit(user, "watermark_reapplied", "settings", "watermark", { done, skipped });
+  revalidatePath("/", "layout");
+  if (!done && !skipped) return { ok: "There are no uploaded product photos yet. Linked (Unsplash) photos are never changed." };
+  return {
+    ok: `Watermark ${watermark.enabled ? "updated" : "removed"} on ${done} uploaded photo${done === 1 ? "" : "s"}.${skipped ? ` ${skipped} older photo${skipped === 1 ? " has" : "s have"} no stored original and ${skipped === 1 ? "was" : "were"} left as is.` : ""}`,
+    at: Date.now(),
+  };
+}
+
 export async function saveContentAction(_: ActionState, fd: FormData): Promise<ActionState> {
   let user;
   try {
@@ -34,6 +78,8 @@ export async function saveContentAction(_: ActionState, fd: FormData): Promise<A
   try {
     const fee = Number(str(fd, "shipping.flatFee"));
     const free = Number(str(fd, "shipping.freeThreshold"));
+    const pin = str(fd, "invoice.kraPin", 20).toUpperCase();
+    if (pin && !/^[AP]\d{9}[A-Z]$/.test(pin)) return { error: "The KRA PIN should look like P051234567X (11 characters), or leave it empty." };
     if (!Number.isFinite(fee) || fee < 0 || !Number.isFinite(free) || free < 0) return { error: "Delivery fees must be zero or more." };
     const next: SiteSettings = {
       announcement: { enabled: fd.get("announcement.enabled") === "on", text: str(fd, "announcement.text", 160) },
@@ -70,6 +116,13 @@ export async function saveContentAction(_: ActionState, fd: FormData): Promise<A
       shipping: { flatFee: Math.round(fee), freeThreshold: Math.round(free), note: str(fd, "shipping.note", 300) },
       policies: Object.fromEntries(POLICY_KEYS.map((k) => [k, str(fd, `policies.${k}`, 12000) || cur.policies[k]])) as SiteSettings["policies"],
       seo: cur.seo,
+      watermark: readWatermark(fd, cur.watermark),
+      invoice: {
+        businessName: str(fd, "invoice.businessName", 120) || cur.invoice.businessName,
+        kraPin: str(fd, "invoice.kraPin", 20).toUpperCase(),
+        vatRegistered: fd.get("invoice.vatRegistered") === "on",
+        footer: str(fd, "invoice.footer", 500),
+      },
     };
     await saveSettings(next);
   } catch (e) {

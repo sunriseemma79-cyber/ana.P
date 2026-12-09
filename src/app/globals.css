@@ -70,3 +70,26 @@
 .prose-anne ul {
   @apply mb-6 space-y-2 pl-5 list-disc marker:text-orange text-[#444] leading-relaxed;
 }
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .invoice {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    min-height: auto;
+  }
+}
+/* Admin orders: let the brand picture show softly through the boxes. */
+.orders-bg .bg-white,
+.orders-bg table tbody tr {
+  background-color: rgb(255 255 255 / 0.8);
+}
+.orders-bg table thead tr {
+  background-color: rgb(247 245 242 / 0.85);
+}

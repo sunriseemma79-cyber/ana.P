@@ -98,7 +98,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <p className="text-[12px] text-muted">Keep this page&apos;s link to check your order later.</p>
         </aside>
       </div>
-      <div className="mt-14 text-center">
+      <div className="mt-14 flex flex-wrap justify-center gap-3">
+        {confirmed || order.status === "cancelled" ? (
+          <Link href={`/invoice/${order.reference}?t=${encodeURIComponent(sp.t ?? "")}`} className="btn-dark">View / download invoice</Link>
+        ) : null}
         <Link href="/shop" className="btn-outline">Continue shopping</Link>
       </div>
     </div>

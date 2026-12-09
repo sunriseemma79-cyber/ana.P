@@ -3,7 +3,8 @@ import { requireAdmin } from "@/lib/auth";
 import { getSettings, POLICY_KEYS, POLICY_TITLES } from "@/lib/settings";
 import { PageHeader } from "@/components/admin/ui";
 import { ActionForm, Field, Submit } from "@/components/admin/forms";
-import { saveContentAction } from "../../actions/content";
+import { saveContentAction, reapplyWatermarkAction } from "../../actions/content";
+import { WatermarkFields } from "@/components/admin/WatermarkFields";
 
 export const metadata = { title: "Website content" };
 
@@ -91,6 +92,18 @@ export default async function ContentPage() {
           <Field label="Free delivery above (KES)"><input name="shipping.freeThreshold" type="number" min={0} defaultValue={s.shipping.freeThreshold} className="input" /></Field>
           <Field label="Delivery note" className="sm:col-span-2"><input name="shipping.note" defaultValue={s.shipping.note} className="input" /></Field>
         </Section>
+        <Section title="Invoices" hint="Shown on every invoice. Your address, phone and email come from Contact information above.">
+          <Field label="Business name on invoices" hint="Your registered business name, if different from Anné."><input name="invoice.businessName" defaultValue={s.invoice.businessName} className="input" /></Field>
+          <Field label="KRA PIN" hint="Optional. e.g. P051234567X"><input name="invoice.kraPin" defaultValue={s.invoice.kraPin} className="input uppercase" maxLength={11} /></Field>
+          <label className="sm:col-span-2 flex items-start gap-3 text-[14px]">
+            <input type="checkbox" name="invoice.vatRegistered" defaultChecked={s.invoice.vatRegistered} className="mt-1 h-4 w-4 accent-[#f28c45]" />
+            <span>I am registered for VAT<span className="block text-[12px] text-muted">Shows the 16% VAT included in each total. Leave unticked if you are not VAT-registered.</span></span>
+          </label>
+          <Field label="Note at the bottom of invoices" className="sm:col-span-2"><textarea name="invoice.footer" rows={2} defaultValue={s.invoice.footer} className={area} /></Field>
+        </Section>
+        <Section title="Product photo watermark" hint="Drawn on product photos when they are uploaded in Products. Homepage and banner images are never watermarked. Photos added as Unsplash links can't be watermarked.">
+          <WatermarkFields value={s.watermark} sampleImage={s.collections.women.imageUrl} />
+        </Section>
         <Section title="Policies" hint="Blank line = new paragraph · “## ” = heading · “- ” = bullet point. {{email}}, {{phone}}, {{whatsapp}}, {{address}}, {{hours}}, {{flatFee}} and {{freeThreshold}} are filled in automatically from the settings above.">
           {POLICY_KEYS.map((k) => (
             <Field key={k} label={POLICY_TITLES[k]} hint={`Shown at /policies/${k}`} className="sm:col-span-2"><textarea name={`policies.${k}`} rows={10} defaultValue={s.policies[k]} className={`${area} font-mono text-[13px]`} /></Field>
@@ -100,6 +113,15 @@ export default async function ContentPage() {
           <Submit>Save &amp; publish</Submit>
         </div>
       </ActionForm>
+      <section className="mt-6 bg-white border border-line p-6">
+        <h2 className="text-[13px] font-semibold uppercase tracking-[0.12em]">Update watermark on existing photos</h2>
+        <p className="mt-1 text-[12px] text-muted max-w-2xl">
+          Changed the watermark? Save the settings above first, then redraw it on every product photo you have already uploaded. The original photos are kept, so this can be done as often as you like, or used to remove the watermark (untick it and save first).
+        </p>
+        <ActionForm action={reapplyWatermarkAction} className="mt-4">
+          <Submit variant="outline">Apply to all uploaded photos</Submit>
+        </ActionForm>
+      </section>
     </>
   );
 }

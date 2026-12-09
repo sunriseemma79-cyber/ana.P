@@ -7,6 +7,7 @@ import { getDb, schema } from "@/db";
 import { assertAdmin } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { saveImage, deleteImage } from "@/lib/storage";
+import { getSettings } from "@/lib/settings";
 import { slugify } from "@/lib/utils";
 import type { ActionState } from "@/components/admin/forms";
 
@@ -103,7 +104,8 @@ export async function saveProductAction(_: ActionState, fd: FormData): Promise<A
     const files = fd.getAll("images").filter((f): f is File => f instanceof File && f.size > 0);
     if (files.length > 8) return { error: "Upload up to 8 photos at a time." };
     const uploaded: string[] = [];
-    for (const f of files) uploaded.push(await saveImage(f));
+    const { watermark } = await getSettings();
+    for (const f of files) uploaded.push(await saveImage(f, { watermark }));
     const imageUrl = String(fd.get("imageUrl") ?? "").trim();
     if (imageUrl) {
       if (!/^https:\/\/images\.unsplash\.com\/photo-[\w-]+(\?.*)?$/.test(imageUrl) && !imageUrl.startsWith("/media/"))
